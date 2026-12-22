@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: oklch(0.985 0.004 190);
+  --foreground: oklch(0.2 0.02 200);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.96 0.006 190);
+  --muted-foreground: oklch(0.5 0.02 200);
+  --border: oklch(0.91 0.008 190);
+  --primary: oklch(0.5 0.09 185);
+  --primary-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.58 0.2 27);
+  --ok: oklch(0.6 0.14 155);
+  --warn: oklch(0.72 0.15 70);
+  --radius: 0.625rem;
+  /* Life-area colours for charts and badges. A colour-blind-safe set (checked with a palette validator on this
+     surface, light and dark); charts stack them in the order work, health, money, self, social. */
+  --area-work: #257de0; --area-health: #f47230; --area-money: #00b894; --area-self: #f2a600; --area-social: #ee7fac; --area-none: #b4b4b4;
+  --area-work-ink: #fff; --area-health-ink: #fff; --area-money-ink: #fff; --area-self-ink: #0b0b0b; --area-social-ink: #fff; --area-none-ink: #0b0b0b;
+}
+.dark {
+  --background: oklch(0.17 0.015 200);
+  --foreground: oklch(0.96 0.005 190);
+  --card: oklch(0.21 0.018 200);
+  --muted: oklch(0.26 0.018 200);
+  --muted-foreground: oklch(0.72 0.02 195);
+  --border: oklch(0.3 0.02 200);
+  --primary: oklch(0.72 0.1 180);
+  --primary-foreground: oklch(0.15 0.02 200);
+  --area-work: #338ced; --area-health: #e76624; --area-money: #00a888; --area-self: #d28e05; --area-social: #e24d8b; --area-none: #5c6466;
+  --area-self-ink: #fff; --area-none-ink: #fff;
+}
+/* Accent colours: the picker in the sidebar sets data-accent on <html>. Teal is the default (no attribute). */
+[data-accent="blue"] { --primary: oklch(0.55 0.16 250); }
+[data-accent="violet"] { --primary: oklch(0.55 0.18 290); }
+[data-accent="rose"] { --primary: oklch(0.58 0.19 10); }
+[data-accent="amber"] { --primary: oklch(0.72 0.16 70); --primary-foreground: oklch(0.2 0.03 70); }
+.dark[data-accent="blue"] { --primary: oklch(0.74 0.12 250); }
+.dark[data-accent="violet"] { --primary: oklch(0.74 0.13 290); }
+.dark[data-accent="rose"] { --primary: oklch(0.76 0.14 10); }
+.dark[data-accent="amber"] { --primary: oklch(0.8 0.15 75); }
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+}
+@layer base {
+  * { border-color: var(--border); }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+}
+
+/* ---- Motion and character ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(14px, -12px) scale(1.06); } }
+@keyframes fall { from { transform: translateY(-24px) rotate(0deg); opacity: 1; } to { transform: translateY(300px) rotate(560deg); opacity: 0; } }
+.animate-rise { animation: rise 0.4s ease-out both; }
+.animate-pop { animation: pop 0.45s ease-out both; }
+.animate-drift { animation: drift 9s ease-in-out infinite; }
+.confetti { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 2px; animation: fall 2.4s ease-in forwards; }
+@media (prefers-reduced-motion: reduce) { .animate-rise, .animate-pop, .animate-drift, .confetti { animation: none !important; } }
+
+/* A soft glow behind the one thing to do next. It follows the accent colour. */
+.hero {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklch, var(--primary) 20%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 55%),
+    var(--card);
+}
+/* ---- Me: the hologram. The chamber stays dark in both themes so the projection glows. ---- */
+.holo-chamber {
+  position: relative; overflow: hidden; color: oklch(0.9 0.05 205);
+  background:
+    radial-gradient(55% 32% at 50% 90%, oklch(0.55 0.12 210 / 0.35), transparent 70%),
+    radial-gradient(90% 60% at 50% 0%, oklch(0.32 0.07 260 / 0.55), transparent 70%),
+    oklch(0.14 0.025 245);
+}
+.holo-chamber::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(oklch(0.8 0.1 205 / 0.07) 1px, transparent 1px), linear-gradient(90deg, oklch(0.8 0.1 205 / 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(70% 60% at 50% 55%, black, transparent);
+}
+.holo-chamber { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.holo-dragging { cursor: grabbing; }
+.holo-hit { cursor: pointer; }
+.holo-dragging .holo-hit { cursor: grabbing; }
+.holo-flicker { animation: holo-flicker 7s steps(1) infinite; }
+.holo-particle { animation: holo-float var(--d, 7s) linear infinite; animation-delay: var(--delay, 0s); }
+.holo-pulse { transform-box: fill-box; transform-origin: center; animation: holo-pulse 1.4s ease-in-out infinite; }
+@keyframes holo-flicker { 0%, 100% { opacity: 1; } 90% { opacity: 0.72; } 91% { opacity: 1; } 93% { opacity: 0.85; } 94% { opacity: 1; } }
+@keyframes holo-float { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translateY(-300px); opacity: 0; } }
+@keyframes holo-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.9); opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .holo-flicker, .holo-particle, .holo-pulse { animation: none !important; }
+  .holo-particle { display: none; }
+}
+
+.lift { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 6px 18px -8px color-mix(in oklch, var(--foreground) 25%, transparent); }
